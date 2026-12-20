@@ -43,7 +43,7 @@ docker run --rm -p 127.0.0.1:8000:8000 game-localization
 ### Публикация
 
 При открытии или обновлении Pull Request в `main` и при пуше в `main`
-[GitHub Actions](../../actions) параллельно запускает `lint` и `test`.
+[GitHub Actions](https://github.com/lupilgosha/game_project/actions) параллельно запускает `lint` и `test`.
 Отчёты JUnit и Cobertura доступны семь дней в артефакте `test-reports`.
 Затем `build-image` собирает контейнер и проверяет три HTTP-адреса.
 Для веток этого репозитория проверенный образ публикуется в

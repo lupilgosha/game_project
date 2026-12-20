@@ -67,3 +67,9 @@ def test_inconsistent_tables(tmp_path, asset, old, new, error):
     path.write_text(text.replace(old, new, 1), encoding="utf-8")
     with pytest.raises(ValueError, match=error):
         load_tables(tmp_path)
+
+
+def test_unsupported_locale(client):
+    response = client.get("/strings/fr")
+    assert response.status_code == 404
+    assert response.json == {"error": "Unsupported locale"}
