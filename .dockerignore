@@ -1,0 +1,6 @@
+*
+!requirements.txt
+!game_localization/
+!game_localization/*.py
+!Assets/Localization/Game*.asset
+**/__pycache__/
