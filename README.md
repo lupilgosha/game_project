@@ -13,3 +13,46 @@
 - Главное меню с кнопками запуска и выхода. На время анимаций DOTween кнопки блокируются.
 - Выбор русского или английского языка через Unity Localization.
 - Сохранение лучшего времени доставки между запусками игры.
+
+## Проверка локализации в GitHub Actions
+
+Python-сервис читает таблицы Unity из `Assets/Localization` и отдаёт их в JSON.
+Тесты сверяют идентификаторы переводов, проверяют ключи из `MainMenu.cs` и
+`GameHUD.cs`, а также шесть подстановок строки `Counters`. Проверки относятся
+к локализации. Для сборки самой игры нужен Unity Editor.
+
+### Локальный запуск
+
+Из корня репозитория с Python 3.13 и Docker выполните
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-dev.txt
+ruff check .
+ruff format --check .
+python -m pytest --cov=game_localization --cov-report=term-missing --cov-fail-under=100
+docker build --build-arg APP_VERSION="$(git rev-parse HEAD)" -t game-localization .
+docker run --rm -p 127.0.0.1:8000:8000 game-localization
+```
+
+В браузере откройте [версию сервиса](http://127.0.0.1:8000/health),
+[русские строки](http://127.0.0.1:8000/strings/ru) или
+[английские строки](http://127.0.0.1:8000/strings/en).
+
+### Публикация
+
+При открытии или обновлении Pull Request в `main` и при пуше в `main`
+[GitHub Actions](../../actions) параллельно запускает `lint` и `test`.
+Отчёты JUnit и Cobertura доступны семь дней в артефакте `test-reports`.
+Затем `build-image` собирает контейнер и проверяет три HTTP-адреса.
+Для веток этого репозитория проверенный образ публикуется в
+[GHCR](https://github.com/lupilgosha/game_project/pkgs/container/game_project).
+Тег совпадает с полным SHA коммита, в Pull Request берётся SHA исходной ветки.
+
+```sh
+docker pull "ghcr.io/lupilgosha/game_project:$(git rev-parse HEAD)"
+```
+
+Чтобы назначить тег `stable`, запустите **Game localization CI → Run workflow**
+на ветке `main` с флажком **Promote the tested main image to stable**.
